@@ -1,4 +1,10 @@
 import sys
+import os
+
+# Принудительно UTF-8 на Windows
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 from src.storage import start_session, stop_session, load_sessions, get_active_session
 from src.report import report_today, format_duration
 
@@ -9,14 +15,14 @@ def cmd_start(args):
         sys.exit(1)
     task = " ".join(args)
     session = start_session(task)
-    print(f"✅ Сессия #{session['id']} начата: '{task}'")
-    print(f"   Начало: {session['start']}")
+    print(f"[START] Сессия #{session['id']} начата: '{task}'")
+    print(f"        Начало: {session['start']}")
 
 
 def cmd_stop(_):
     session = stop_session()
-    print(f"⏹  Сессия #{session['id']} завершена: '{session['task']}'")
-    print(f"   Длительность: {format_duration(session['duration_min'])}")
+    print(f"[STOP]  Сессия #{session['id']} завершена: '{session['task']}'")
+    print(f"        Длительность: {format_duration(session['duration_min'])}")
 
 
 def cmd_status(_):
@@ -25,10 +31,10 @@ def cmd_status(_):
     if active:
         from datetime import datetime
         elapsed = (datetime.now() - datetime.fromisoformat(active['start'])).total_seconds() / 60
-        print(f"🔵 Активная сессия: '{active['task']}'")
-        print(f"   Идёт уже: {format_duration(elapsed)}")
+        print(f"[ACTIVE] '{active['task']}'")
+        print(f"         Идёт уже: {format_duration(elapsed)}")
     else:
-        print("⚪ Нет активных сессий.")
+        print("[IDLE] Нет активных сессий.")
 
 
 def cmd_log(_):
